@@ -23,6 +23,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
+      - name: Put the private upload key in place
+        env:
+          KEY: ${{ secrets.UPLOAD_KEY_BASE64 }}
+          PROPERTIES: ${{ secrets.UPLOAD_KEY_PROPERTIES }}
+        run: |
+          test -n "$KEY" && test -n "$PROPERTIES" || { echo "The secrets UPLOAD_KEY_BASE64 and UPLOAD_KEY_PROPERTIES are missing."; exit 1; }
+          mkdir -m 700 "$RUNNER_TEMP/key"
+          echo "$KEY" | base64 -d > "$RUNNER_TEMP/key/coachyourward-upload.jks"
+          printf '%s\n' "$PROPERTIES" > "$RUNNER_TEMP/key/upload-key.properties"
+          echo "COACH_KEY_FOLDER=$RUNNER_TEMP/key" >> "$GITHUB_ENV"
       - name: Build signed APK and Play Store bundle
         working-directory: android
         run: gradle --no-daemon assembleRelease bundleRelease
@@ -30,6 +40,9 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk CoachYourWard.apk
           cp android/app/build/outputs/bundle/release/app-release.aab CoachYourWard.aab
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/key"
       - uses: actions/upload-artifact@v4
         with:
           name: CoachYourWard-android

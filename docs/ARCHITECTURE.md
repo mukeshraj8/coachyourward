@@ -168,7 +168,7 @@ service cloud.firestore {
 
 - **How it opens:** `MainActivity` (a `LauncherActivity`) opens `https://study.rekhank.app/` in Chrome as a Trusted Web Activity, so sign-in, offline mode and sync behave exactly like the website.
 - **Full screen:** works only when `.well-known/assetlinks.json` lists the app's signing certificate. If it doesn't match, the app shows an address bar.
-- **Build:** the workflow runs `gradle assembleRelease bundleRelease`, signs with `android/coachyourward.keystore`, and publishes `CoachYourWard.apk` and `CoachYourWard.aab` as the latest GitHub release.
+- **Build:** the workflow runs `gradle assembleRelease bundleRelease`, signs with the private upload key from the repository secrets (see RELEASE.md, Signing key), and publishes `CoachYourWard.apk` and `CoachYourWard.aab` as the latest GitHub release.
 - **Version:** the code is the workflow run number.
 - **Updates:** the app shows the live website, so content updates need no new app build.
 - **Daily reminder:** `MainActivity` sets an inexact daily alarm (`Reminders`, 6 pm) and, on Android 13 and later, asks once for notification permission before opening the site. `ReminderReceiver` shows the notification and sets the alarm again after a restart or app update. Users turn it off in Android's notification settings for the app.

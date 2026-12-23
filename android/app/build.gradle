@@ -17,14 +17,20 @@ android {
         versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "1")
     }
 
-    // The signing key lives in the repository so every build can update the installed app.
-    // For the Play Store it is only the upload key: Google Play App Signing holds the key users' devices see.
+    // The upload key is private and never in this repository. On GitHub it comes from the repository secrets, on the
+    // laptop from the folder .coachyourward in the user's home. Google Play App Signing holds the key users' devices see.
     signingConfigs {
         release {
-            storeFile file("../coachyourward.keystore")
-            storePassword "coachyourward"
-            keyAlias "coachyourward"
-            keyPassword "coachyourward"
+            def home = new File(System.getenv("COACH_KEY_FOLDER") ?: "${System.getProperty('user.home')}/.coachyourward")
+            def file = new File(home, "upload-key.properties")
+            if (file.exists()) {
+                def key = new Properties()
+                file.withInputStream { key.load(it) }
+                storeFile new File(home, key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
         }
     }
 
@@ -43,4 +49,11 @@ android {
 
 dependencies {
     implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}
+
+// Without the key a release would come out unsigned; stop with a clear message instead.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.allTasks.any { it.name in ["assembleRelease", "bundleRelease"] } && android.signingConfigs.release.storeFile == null) {
+        throw new GradleException("The private upload key was not found. See RELEASE.md, section Signing key.")
+    }
 }

@@ -73,7 +73,7 @@ The app is complete and in daily use as a website (study.rekhank.app), an instal
 | Add the official CBSE 2026–27 sample papers and marking schemes | Done | All six added 26 Oct 2026 from cbseacademic.nic.in (Maths Standard and Basic, Science, English, Social Science, Sanskrit 122). The weekly mock now prefers them |
 | AI checking of written answers and ask-a-doubt | Mukesh, then Claude | Needs a decision on Claude API cost and the Firebase Blaze plan |
 | New Play build with the daily reminder | Claude | Build 5 is on GitHub Releases; upload its `.aab` to Play testing |
-| Optional: a private Play upload key | Claude | The current key is in the public repo; Google holds the real signing key |
+| Private Play upload key | Mukesh, Claude | New key made 23 Dec 2026. Steps to switch: RELEASE.md, Signing key |
 
 ## Known limitations
 

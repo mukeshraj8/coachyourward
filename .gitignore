@@ -1,3 +1,6 @@
 android/.gradle/
 android/build/
 android/app/build/
+*.keystore
+*.jks
+upload-key.properties

@@ -11,7 +11,7 @@ How each part of CoachYourWard is released: the website, the Android APK, and th
 | Website build script | `scripts\build.sh` |
 | Privacy policy (https://study.rekhank.app/privacy.html) | `privacy.html` |
 | Android app project (Trusted Web Activity) | `android\` |
-| Android signing key (upload key) | `android\coachyourward.keystore` |
+| Android signing key (upload key) | Not in this repository. See [Signing key](#signing-key) |
 | Website ↔ app link file (Digital Asset Links) | `.well-known\assetlinks.json` |
 | Play Store graphics: icon, feature graphic, 6 screenshots | `android\play-store\` |
 | Android build workflow | `.github\workflows\android.yml` |
@@ -78,11 +78,11 @@ Needed only when the Android project itself changes (`android\`); website change
 
 ### Linking the website to the Play version
 
-`.well-known\assetlinks.json` lists the signing fingerprints the website trusts. It already has the fingerprint of `android\coachyourward.keystore` (used by the GitHub APK). Add Google's app signing fingerprint as a second entry in `sha256_cert_fingerprints`:
+`.well-known\assetlinks.json` lists the signing fingerprints the website trusts. It has the fingerprint of the private upload key (used by the GitHub APK) and, for a while, that of the old one (`19:40:80…`). Add Google's app signing fingerprint as a second entry in `sha256_cert_fingerprints`:
 
 ```json
 "sha256_cert_fingerprints": [
-  "19:40:80:87:61:4B:59:26:D1:83:AC:21:2D:3D:17:AC:42:55:B9:E0:2A:06:A4:E1:A7:AE:DA:15:BC:7E:4D:AD",
+  "0E:BA:9B:B4:E0:A9:F8:7F:BD:EC:B3:A6:63:3B:01:9F:05:60:EC:AC:A4:00:47:41:6A:F1:4F:5C:97:F9:BE:F0",
   "<SHA-256 from Play Console → App signing>"
 ]
 ```
@@ -156,6 +156,21 @@ Category: Education. Website: https://study.rekhank.app. Contact email: an addre
 | Account deletion URL | https://study.rekhank.app/privacy.html |
 | Government app, financial features, health, news | No / None |
 
-## About the signing key
+## Signing key
 
-`android\coachyourward.keystore` (password `coachyourward`, alias `coachyourward`) is committed so GitHub can sign every build. For the Play Store it is only the upload key; Google Play App Signing holds the key users' phones see, and an upload key can be reset in Play Console if ever needed.
+The **upload key** is private. It is not in this repository. Google Play App Signing holds the key users' phones see, so the upload key can be replaced in Play Console if it is lost.
+
+| Where | What |
+| --- | --- |
+| `C:\Users\<you>\.coachyourward\` on the laptop | `coachyourward-upload.jks` (the key), `upload-key.properties` (its password), `upload-certificate.pem` (public, for Play Console). Keep a second copy of this folder in a safe place |
+| GitHub → Settings → Secrets and variables → Actions | `UPLOAD_KEY_BASE64` (the key file as base64) and `UPLOAD_KEY_PROPERTIES` (the text of the properties file) |
+
+Until December 2026 the key `android\coachyourward.keystore` was in this public repository, so it counts as known to everybody. It stays in the old history. It must not be used again.
+
+### Changing from the old key (once, in this order)
+
+1. Add the two GitHub secrets, before this change reaches `main`. Without them the build stops with a clear message.
+2. Play Console → CoachYourWard → **Test and release → App integrity → App signing → Request upload key reset**. Give `upload-certificate.pem`. Google writes when the new key becomes valid; upload nothing before that.
+3. Merge this change to `main`. GitHub builds the app with the new key.
+4. Phones with the **GitHub APK** cannot update to it. Sign in with Google first so progress is saved, uninstall, then install the new APK. Phones with the Play version need nothing.
+5. When no phone uses the old APK any more, remove the fingerprint that begins `19:40:80` from `.well-known\assetlinks.json`. Until then somebody with the old key could make a copy of the app that opens the site full screen.
