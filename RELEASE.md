@@ -87,7 +87,9 @@ Needed only when the Android project itself changes (`android\`); website change
 ]
 ```
 
-Commit, push, and check https://study.rekhank.app/.well-known/assetlinks.json shows both.
+Commit, push, and check https://study.rekhank.app/.well-known/assetlinks.json shows them all.
+
+If the app signing key is changed in Play Console, add the new fingerprints too and keep the previous one. Copy them with **Copy all certificate fingerprints** on the App signing page. Play Console showed three on 23 December 2026: `58:0A:A9…`, `0B:FD:B9…` and `E5:CC:11…`.
 
 The GitHub APK and the Play version share a package name but are signed differently, so a phone can hold only one. Uninstall the APK version before installing from Play (progress is safe when signed in with Google).
 
